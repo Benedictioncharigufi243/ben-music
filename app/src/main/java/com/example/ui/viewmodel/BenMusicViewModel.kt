@@ -21,6 +21,7 @@ import com.example.data.model.ThemeMode
 import com.example.data.model.TrackLyrics
 import com.example.playback.AudioEffectsHardwareInfo
 import com.example.playback.PlaybackUiState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -233,16 +234,24 @@ class BenMusicViewModel(
             if (!silent) {
                 _filterState.value = _filterState.value.copy(isScanning = true)
             }
-            val count = runCatching {
+            val result = runCatching {
                 repo.scanDeviceLibrary(settings.value.skipShortAudio)
-            }.getOrDefault(0)
+            }.onFailure { error ->
+                if (error is CancellationException) throw error
+            }
             if (!silent) {
                 _filterState.value = _filterState.value.copy(isScanning = false)
-                if (count > 0) {
-                    _snackbarEvents.emit("$count titre${if (count > 1) "s" else ""} trouvé${if (count > 1) "s" else ""} sur l'appareil")
-                } else {
-                    _snackbarEvents.emit("Aucun fichier audio détecté. Essayez « Importer » dans Paramètres.")
-                }
+                result
+                    .onSuccess { count ->
+                        if (count > 0) {
+                            _snackbarEvents.emit("$count titre${if (count > 1) "s" else ""} trouvé${if (count > 1) "s" else ""} sur l'appareil")
+                        } else {
+                            _snackbarEvents.emit("Aucun fichier audio détecté. Essayez « Importer » dans Paramètres.")
+                        }
+                    }
+                    .onFailure {
+                        _snackbarEvents.emit("Échec du scan de la bibliothèque. Les titres existants sont conservés.")
+                    }
             }
         }
     }

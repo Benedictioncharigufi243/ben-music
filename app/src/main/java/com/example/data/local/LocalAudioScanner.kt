@@ -49,37 +49,38 @@ class LocalAudioScanner(private val context: Context) {
 
         val albumArtBaseUri = Uri.parse("content://media/external/audio/albumart")
 
-        runCatching {
-            context.contentResolver.query(
-                collection,
-                projectionList.toTypedArray(),
-                selection,
-                selectionArgs,
-                sortOrder
-            )?.use { cursor ->
-                val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
-                val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
-                val displayNameCol = cursor.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
-                val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
-                val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
-                val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
-                val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
-                val dateAddedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
-                val mimeCol = cursor.getColumnIndex(MediaStore.Audio.Media.MIME_TYPE)
-                val isMusicCol = cursor.getColumnIndex(MediaStore.Audio.Media.IS_MUSIC)
+        val cursor = context.contentResolver.query(
+            collection,
+            projectionList.toTypedArray(),
+            selection,
+            selectionArgs,
+            sortOrder
+        ) ?: throw IllegalStateException("La requête MediaStore a retourné un curseur nul")
+
+        cursor.use { c ->
+                val idCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+                val titleCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+                val displayNameCol = c.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
+                val artistCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+                val albumCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
+                val albumIdCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+                val durationCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+                val dateAddedCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+                val mimeCol = c.getColumnIndex(MediaStore.Audio.Media.MIME_TYPE)
+                val isMusicCol = c.getColumnIndex(MediaStore.Audio.Media.IS_MUSIC)
                 @Suppress("DEPRECATION")
-                val dataCol = cursor.getColumnIndex(MediaStore.Audio.Media.DATA)
+                val dataCol = c.getColumnIndex(MediaStore.Audio.Media.DATA)
                 val relPathCol = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
+                    c.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
                 } else -1
                 val bucketCol = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    cursor.getColumnIndex(MediaStore.Audio.Media.BUCKET_DISPLAY_NAME)
+                    c.getColumnIndex(MediaStore.Audio.Media.BUCKET_DISPLAY_NAME)
                 } else -1
 
-                while (cursor.moveToNext()) {
-                    val mime = if (mimeCol >= 0) cursor.getString(mimeCol)?.lowercase().orEmpty() else ""
-                    val isMusicFlag = if (isMusicCol >= 0) cursor.getInt(isMusicCol) != 0 else true
-                    val displayName = if (displayNameCol >= 0) cursor.getString(displayNameCol) else null
+                while (c.moveToNext()) {
+                    val mime = if (mimeCol >= 0) c.getString(mimeCol)?.lowercase().orEmpty() else ""
+                    val isMusicFlag = if (isMusicCol >= 0) c.getInt(isMusicCol) != 0 else true
+                    val displayName = if (displayNameCol >= 0) c.getString(displayNameCol) else null
 
                     val isSupportedAudio = isMusicFlag ||
                         mime.startsWith("audio/") ||
@@ -87,31 +88,31 @@ class LocalAudioScanner(private val context: Context) {
                         displayName.hasAudioExtension()
                     if (!isSupportedAudio) continue
 
-                    val mediaId = cursor.getLong(idCol)
-                    val rawTitle = cursor.getString(titleCol)
+                    val mediaId = c.getLong(idCol)
+                    val rawTitle = c.getString(titleCol)
                     val title = when {
                         !rawTitle.isNullOrBlank() && rawTitle != "<unknown>" -> rawTitle
                         !displayName.isNullOrBlank() -> displayName.substringBeforeLast('.')
                         else -> "Titre inconnu"
                     }
 
-                    val rawArtist = cursor.getString(artistCol)
+                    val rawArtist = c.getString(artistCol)
                     val artist = if (rawArtist.isNullOrBlank() || rawArtist == "<unknown>") {
                         "Artiste inconnu"
                     } else {
                         rawArtist
                     }
 
-                    val rawAlbum = cursor.getString(albumCol)
+                    val rawAlbum = c.getString(albumCol)
                     val album = if (rawAlbum.isNullOrBlank() || rawAlbum == "<unknown>") {
                         "Album inconnu"
                     } else {
                         rawAlbum
                     }
 
-                    val rawFilePath = if (dataCol >= 0) cursor.getString(dataCol) else null
-                    val rawRelPath = if (relPathCol >= 0) cursor.getString(relPathCol) else null
-                    val rawBucket = if (bucketCol >= 0) cursor.getString(bucketCol) else null
+                    val rawFilePath = if (dataCol >= 0) c.getString(dataCol) else null
+                    val rawRelPath = if (relPathCol >= 0) c.getString(relPathCol) else null
+                    val rawBucket = if (bucketCol >= 0) c.getString(bucketCol) else null
 
                     val folderPath = when {
                         !rawRelPath.isNullOrBlank() -> rawRelPath.trimEnd('/')
@@ -129,9 +130,9 @@ class LocalAudioScanner(private val context: Context) {
                         else -> folderPath
                     }.ifBlank { "Stockage interne" }
 
-                    val albumId = cursor.getLong(albumIdCol)
-                    val duration = cursor.getLong(durationCol).coerceAtLeast(0L)
-                    val dateAdded = cursor.getLong(dateAddedCol) * 1000L
+                    val albumId = c.getLong(albumIdCol)
+                    val duration = c.getLong(durationCol).coerceAtLeast(0L)
+                    val dateAdded = c.getLong(dateAddedCol) * 1000L
 
                     val contentUri = ContentUris.withAppendedId(collection, mediaId).toString()
                     val artworkUri = if (albumId > 0L) {
@@ -155,7 +156,6 @@ class LocalAudioScanner(private val context: Context) {
                         filePath = rawFilePath
                     )
                 }
-            }
         }
         tracks
     }

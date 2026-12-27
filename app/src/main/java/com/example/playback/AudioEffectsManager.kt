@@ -43,6 +43,9 @@ class AudioEffectsManager {
     val hardwareInfo: StateFlow<AudioEffectsHardwareInfo> = _hardwareInfo.asStateFlow()
 
     @Synchronized
+    fun getCurrentSessionId(): Int = currentSessionId
+
+    @Synchronized
     fun attachToSession(audioSessionId: Int) {
         if (audioSessionId <= 0) return
         if (audioSessionId == currentSessionId && equalizer != null) {

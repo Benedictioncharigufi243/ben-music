@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -29,11 +30,28 @@ interface MusicDao {
     @Query("DELETE FROM tracks WHERE id = :trackId")
     suspend fun deleteTrack(trackId: String)
 
-    @Query("DELETE FROM tracks WHERE isImported = 0 AND id NOT IN (:validIds)")
-    suspend fun removeStaleScannedTracks(validIds: List<String>)
+    @Query("SELECT id FROM tracks WHERE isImported = 0")
+    suspend fun getScannedTrackIds(): List<String>
+
+    @Query("DELETE FROM tracks WHERE isImported = 0 AND id IN (:ids)")
+    suspend fun deleteScannedTracksByIds(ids: List<String>)
 
     @Query("DELETE FROM tracks WHERE isImported = 0")
     suspend fun clearScannedTracks()
+
+    @Transaction
+    suspend fun replaceScannedTracks(found: List<TrackEntity>) {
+        if (found.isEmpty()) {
+            clearScannedTracks()
+            return
+        }
+        val validIds = found.mapTo(HashSet(found.size)) { it.id }
+        val staleIds = getScannedTrackIds().filter { it !in validIds }
+        staleIds.chunked(900).forEach { batch ->
+            deleteScannedTracksByIds(batch)
+        }
+        upsertTracks(found)
+    }
 
     // Favorites
     @Query("SELECT trackId FROM favorites")

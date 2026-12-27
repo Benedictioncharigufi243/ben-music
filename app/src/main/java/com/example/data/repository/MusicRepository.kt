@@ -96,12 +96,7 @@ class MusicRepository(
 
     suspend fun scanDeviceLibrary(skipShortAudio: Boolean): Int {
         val found = scanner.scanMediaStore(skipShortAudio)
-        if (found.isEmpty()) {
-            dao.clearScannedTracks()
-        } else {
-            dao.removeStaleScannedTracks(found.map { it.id })
-            dao.upsertTracks(found)
-        }
+        dao.replaceScannedTracks(found)
         return found.size
     }
 
