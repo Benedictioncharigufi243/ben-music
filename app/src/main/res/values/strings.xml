@@ -1,0 +1,102 @@
+<resources>
+    <string name="app_name">Ben Music</string>
+    <string name="brand_full_name">Benediction Music</string>
+    <string name="brand_tagline">Lecteur audio local hors ligne</string>
+
+    <!-- Navigation -->
+    <string name="nav_library">Musique</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_equalizer">Égaliseur</string>
+    <string name="nav_settings">Paramètres</string>
+
+    <!-- Actions -->
+    <string name="action_scan">Scanner</string>
+    <string name="action_import">Importer</string>
+    <string name="action_play_all">Tout lire</string>
+    <string name="action_shuffle">Aléatoire</string>
+    <string name="action_create_playlist">Nouvelle playlist</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_create">Créer</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_rename">Renommer</string>
+    <string name="action_add_tracks">Ajouter des titres</string>
+    <string name="action_grant_permission">Autoriser l\'accès audio</string>
+    <string name="action_back">Retour</string>
+    <string name="action_search">Rechercher</string>
+    <string name="action_clear_search">Effacer la recherche</string>
+
+    <!-- Library -->
+    <string name="search_placeholder">Rechercher un titre, artiste ou album…</string>
+    <string name="tab_tracks">Titres</string>
+    <string name="tab_artists">Artistes</string>
+    <string name="tab_albums">Albums</string>
+    <string name="tab_favorites">Favoris</string>
+    <string name="empty_library_title">Votre bibliothèque est prête</string>
+    <string name="empty_library_body">Scannez la musique stockée sur votre téléphone ou importez des fichiers MP3, FLAC, WAV, M4A et OGG pour écouter hors ligne.</string>
+    <string name="empty_search_title">Aucun résultat trouvé</string>
+    <string name="empty_search_body">Essayez un autre mot-clé ou importez de nouveaux fichiers audio.</string>
+    <string name="empty_favorites_title">Aucun favori pour l\'instant</string>
+    <string name="empty_favorites_body">Touchez le cœur sur un morceau pour le retrouver rapidement ici.</string>
+
+    <!-- Playlists -->
+    <string name="empty_playlists_title">Créez votre première playlist</string>
+    <string name="empty_playlists_body">Regroupez vos morceaux préférés par ambiance, moment ou album.</string>
+    <string name="playlist_name_label">Nom de la playlist</string>
+    <string name="playlist_desc_label">Description (facultatif)</string>
+    <string name="playlist_cover_label">Pochette</string>
+    <string name="empty_playlist_detail">Cette playlist est vide. Ajoutez des titres depuis votre bibliothèque.</string>
+
+    <!-- Player -->
+    <string name="now_playing">En cours de lecture</string>
+    <string name="queue_title">File d\'attente</string>
+    <string name="sleep_timer">Minuterie de veille</string>
+    <string name="playback_speed">Vitesse de lecture</string>
+    <string name="cd_play">Lire</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_previous">Morceau précédent</string>
+    <string name="cd_next">Morceau suivant</string>
+    <string name="cd_shuffle">Lecture aléatoire</string>
+    <string name="cd_repeat">Mode répétition</string>
+    <string name="cd_favorite">Ajouter aux favoris</string>
+    <string name="cd_unfavorite">Retirer des favoris</string>
+    <string name="cd_album_art">Pochette d\'album</string>
+    <string name="cd_more_options">Plus d\'options</string>
+    <string name="cd_close_player">Réduire le lecteur</string>
+
+    <!-- Equalizer -->
+    <string name="eq_title">Égaliseur</string>
+    <string name="eq_subtitle">Façonnez votre son hors ligne</string>
+    <string name="eq_enable_label">Activer l\'égaliseur</string>
+    <string name="eq_presets_label">Préréglages</string>
+    <string name="eq_bass_boost">Amplification des basses</string>
+    <string name="eq_virtualizer">Spatialisation (3D)</string>
+    <string name="eq_loudness">Gain de volume</string>
+    <string name="eq_test_tone">Tonalité de test</string>
+    <string name="eq_reset">Réinitialiser</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_theme_label">Thème d\'affichage</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Mode jour</string>
+    <string name="theme_dark">Mode sombre</string>
+    <string name="settings_audio">Lecture &amp; audio</string>
+    <string name="settings_ignore_focus_title">Continuer pendant une vidéo</string>
+    <string name="settings_ignore_focus_desc">Ne pas mettre la musique en pause lorsqu\'une autre application lance une vidéo ou un son.</string>
+    <string name="settings_noisy_title">Pause au débranchement</string>
+    <string name="settings_noisy_desc">Mettre automatiquement en pause si le casque ou le Bluetooth se déconnecte.</string>
+    <string name="settings_gapless_title">Lecture sans coupure</string>
+    <string name="settings_gapless_desc">Enchaînement fluide entre les pistes successives.</string>
+    <string name="settings_skip_short_title">Ignorer les sons très courts</string>
+    <string name="settings_skip_short_desc">Masquer les fichiers de moins de 10 secondes (sonneries, notifications).</string>
+    <string name="settings_library">Bibliothèque locale</string>
+    <string name="settings_rescan_title">Rescanner le téléphone</string>
+    <string name="settings_import_title">Importer des fichiers audio</string>
+    <string name="settings_about">À propos</string>
+
+    <!-- Notification channel -->
+    <string name="notification_channel_name">Lecture Ben Music</string>
+    <string name="notification_channel_desc">Contrôles de lecture en arrière-plan pour Benediction Music</string>
+</resources>
